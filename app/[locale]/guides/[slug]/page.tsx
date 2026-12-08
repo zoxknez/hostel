@@ -36,9 +36,9 @@ export default async function Guide({params}:Props){
     {sec.bullets&&<ul>{sec.bullets.map(b=><li key={b}>{b}</li>)}</ul>}{sec.note&&<p className="inn-notice">{sec.note}</p>}
    </section>)}{guide.closingNote&&<p className="inn-notice">{guide.closingNote}</p>}</article>
    <aside className="inn-side-guide" lang="en"><p className="inn-kicker">DOWNTOWN INN / NOTES</p><dl>{guide.quickFacts.map(q=><div key={q.label}><dt>{q.label}</dt><dd>{q.value}</dd></div>)}</dl>
-    {guide.resources?.map(resource=>resource.external?<a key={resource.href} className="inn-textlink" href={resource.href} target="_blank" rel="noreferrer">{resource.label} ↗</a>:<Link key={resource.href} className="inn-textlink" href={resource.href}>{resource.label} ↗</Link>)}
+    {guide.resources?.map(resource=>resource.external?<a key={resource.href} className="inn-textlink" href={resource.href} target="_blank" rel="noreferrer">{resource.label} <i className="inn-corner" aria-hidden="true"/></a>:<Link key={resource.href} className="inn-textlink" href={resource.href}>{resource.label} <i className="inn-corner" aria-hidden="true"/></Link>)}
    </aside>
   </div>
-  <div className="inn-nextguides"><Link href="/guides" className="inn-textlink">← {c.back}</Link>{guestGuides.filter(x=>x.slug!==slug).map(x=><Link className="inn-outline" href={`/guides/${x.slug}`} key={x.slug}>{t(`${guideKeys[x.slug as keyof typeof guideKeys]}Title`)} ↗</Link>)}</div>
+  <div className="inn-nextguides"><Link href="/guides" className="inn-textlink">← {c.back}</Link>{guestGuides.filter(x=>x.slug!==slug).map(x=><Link className="inn-outline" href={`/guides/${x.slug}`} key={x.slug}>{t(`${guideKeys[x.slug as keyof typeof guideKeys]}Title`)} <i className="inn-corner" aria-hidden="true"/></Link>)}</div>
  </main><Footer/></>;
 }
