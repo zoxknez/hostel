@@ -62,17 +62,17 @@ export default function DateRangePicker() {
     const latestBookableDate = addDays(today, bookingWindow?.maxAdvanceBooking ?? 365);
 
     return (
-        <div className="overflow-hidden rounded-[1.8rem] border border-white/8 bg-[linear-gradient(135deg,rgba(16,24,51,0.95)_0%,rgba(9,15,34,0.92)_100%)] p-5 shadow-[0_24px_80px_rgba(0,0,0,0.24)] md:p-6">
+        <div className="overflow-hidden rounded-lg border border-[var(--inn-line)] inn-paper p-5 shadow-none md:p-6">
             <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_300px] xl:items-start">
-                <div className="rounded-[1.55rem] border border-white/8 bg-white/[0.03] p-3.5 md:p-5">
-                    <div className="flex items-center gap-2 rounded-full border border-[#39ff14]/15 bg-[#39ff14]/8 px-3.5 py-2 w-fit">
-                        <CalendarRange size={14} className="text-[#39ff14]" />
-                        <span className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#39ff14]">
+                <div className="rounded-md border border-[var(--inn-line)] bg-[var(--inn-mist)] p-3.5 md:p-5">
+                    <div className="flex items-center gap-2 rounded-full border border-[var(--inn-line)] bg-[var(--inn-mist)] px-3.5 py-2 w-fit">
+                        <CalendarRange size={14} className="text-[var(--ink-blue)]" />
+                        <span className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[var(--ink-blue)]">
                             Stay Dates
                         </span>
                     </div>
 
-                    <div className="mt-5 overflow-x-auto rounded-[1.35rem] border border-white/8 bg-[#08101f]/70 p-2.5 sm:p-3">
+                    <div className="mt-5 overflow-x-auto rounded-md border border-[var(--inn-line)] bg-[var(--inn-mist)] p-2.5 sm:p-3">
                         <div className="min-w-fit">
                             <DayPicker
                                 mode="range"
@@ -83,40 +83,40 @@ export default function DateRangePicker() {
                                     { after: latestBookableDate },
                                 ]}
                                 numberOfMonths={numMonths}
-                                className="!bg-transparent text-white"
+                                className="!bg-transparent text-[var(--inn-ink)]"
                             />
                         </div>
                     </div>
                     {bookingWindow && (
-                        <p className="mt-4 text-xs leading-6 text-slate-400">
+                        <p className="mt-4 text-xs leading-6 text-[var(--inn-muted)]">
                             Booking window: from {format(earliestBookableDate, 'MMM d, yyyy')} to {format(latestBookableDate, 'MMM d, yyyy')}.
                         </p>
                     )}
                 </div>
 
-                <div className="rounded-[1.55rem] border border-white/8 bg-white/[0.03] p-4 md:p-5">
-                    <div className="flex items-center gap-2 rounded-full border border-[#ffff00]/15 bg-[#ffff00]/8 px-3.5 py-2 w-fit">
-                        <MoonStar size={14} className="text-[#ffff00]" />
-                        <span className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#ffff00]">
+                <div className="rounded-md border border-[var(--inn-line)] bg-[var(--inn-mist)] p-4 md:p-5">
+                    <div className="flex items-center gap-2 rounded-full border border-[var(--inn-line)] bg-[var(--inn-mist)] px-3.5 py-2 w-fit">
+                        <MoonStar size={14} className="text-[var(--ink-blue)]" />
+                        <span className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[var(--ink-blue)]">
                             Selected Stay
                         </span>
                     </div>
 
                     <div className="mt-5 space-y-4">
-                        <div className="rounded-[1.25rem] border border-white/8 bg-[#08101f]/70 p-4">
-                            <span className="block text-[11px] font-semibold uppercase tracking-[0.2em] text-slate-500">
+                        <div className="rounded-[1.25rem] border border-[var(--inn-line)] bg-[var(--inn-mist)] p-4">
+                            <span className="block text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--inn-muted)]">
                                 Check-In
                             </span>
-                            <span className="mt-2 block text-lg font-bold text-white">
+                            <span className="mt-2 block text-lg font-bold text-[var(--inn-ink)]">
                                 {checkIn ? format(checkIn, 'PPP') : 'Select date'}
                             </span>
                         </div>
 
-                        <div className="rounded-[1.25rem] border border-white/8 bg-[#08101f]/70 p-4">
-                            <span className="block text-[11px] font-semibold uppercase tracking-[0.2em] text-slate-500">
+                        <div className="rounded-[1.25rem] border border-[var(--inn-line)] bg-[var(--inn-mist)] p-4">
+                            <span className="block text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--inn-muted)]">
                                 Check-Out
                             </span>
-                            <span className="mt-2 block text-lg font-bold text-white">
+                            <span className="mt-2 block text-lg font-bold text-[var(--inn-ink)]">
                                 {checkOut ? format(checkOut, 'PPP') : 'Select date'}
                             </span>
                         </div>

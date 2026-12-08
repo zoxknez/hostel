@@ -1,3 +1,4 @@
+import { isBookingDemo, demoRooms } from '@/lib/booking-demo';
 import { NextRequest, NextResponse } from 'next/server';
 import prisma from '@/lib/db';
 import { parseRoomRecord, serializeRoomPayload } from '@/lib/rooms';
@@ -5,6 +6,7 @@ import type { AdminRoomFormData } from '@/lib/types';
 import { hasValidAdminSession, requireAdminRequest } from '@/lib/admin-session';
 
 export async function GET(request: NextRequest) {
+    if (isBookingDemo()) return NextResponse.json(demoRooms);
     try {
         const rooms = await prisma.room.findMany({
             where: await hasValidAdminSession(request) ? undefined : { isActive: true },

@@ -1,18 +1,6 @@
 import type { Metadata } from "next";
-import { Outfit, Inter } from "next/font/google";
 import "../globals.css";
-
-const outfit = Outfit({
-  subsets: ["latin"],
-  variable: "--font-outfit",
-  display: "swap",
-});
-
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-inter",
-  display: "swap",
-});
+import "../inn-public.css";
 
 import { getTranslations } from 'next-intl/server';
 
@@ -23,6 +11,7 @@ export async function generateMetadata(
   const t = await getTranslations({ locale, namespace: 'Metadata' });
 
   return {
+    ...(process.env.VERCEL_ENV === 'preview' ? { robots: { index: false, follow: false } } : {}),
     metadataBase: new URL('https://www.hostelinn.rs'),
     title: t('title'),
     description: t('description'),
@@ -79,8 +68,8 @@ export default async function RootLayout({
   const messages = await getMessages();
 
   return (
-    <html lang={locale} className={`${outfit.variable} ${inter.variable}`} suppressHydrationWarning>
-      <body className="antialiased bg-primary text-white font-body">
+    <html lang={locale} suppressHydrationWarning>
+      <body className="inn-public">
         <NextIntlClientProvider messages={messages}>
           {children}
         </NextIntlClientProvider>

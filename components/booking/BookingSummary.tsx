@@ -68,63 +68,63 @@ export default function BookingSummary() {
     const cityTaxTotal = nights * (settings?.cityTax ?? 1.35);
 
     return (
-        <div className="overflow-hidden rounded-[1.8rem] border border-white/8 bg-[linear-gradient(135deg,rgba(16,24,51,0.95)_0%,rgba(9,15,34,0.92)_100%)] p-5 shadow-[0_24px_80px_rgba(0,0,0,0.24)] md:p-6">
-            <div className="flex items-center gap-2 rounded-full border border-[#39ff14]/15 bg-[#39ff14]/8 px-3.5 py-2 w-fit">
-                <Receipt size={14} className="text-[#39ff14]" />
-                <span className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#39ff14]">
+        <div className="overflow-hidden rounded-lg border border-[var(--inn-line)] inn-paper p-5 shadow-none md:p-6">
+            <div className="flex items-center gap-2 rounded-full border border-[var(--inn-line)] bg-[var(--inn-mist)] px-3.5 py-2 w-fit">
+                <Receipt size={14} className="text-[var(--ink-blue)]" />
+                <span className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[var(--ink-blue)]">
                     Booking Summary
                 </span>
             </div>
 
             <div className="mt-6 space-y-5">
-                <div className="rounded-[1.35rem] border border-white/8 bg-white/[0.03] p-4">
+                <div className="rounded-md border border-[var(--inn-line)] bg-[var(--inn-mist)] p-4">
                     <div className="flex items-center gap-2">
-                        <CalendarRange size={16} className="text-[#39ff14]" />
-                        <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-slate-500">
+                        <CalendarRange size={16} className="text-[var(--ink-blue)]" />
+                        <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--inn-muted)]">
                             Duration
                         </span>
                     </div>
                     {checkIn && checkOut ? (
                         <div className="mt-3 flex items-center justify-between gap-4 text-sm">
-                            <span className="text-white">
+                            <span className="text-[var(--inn-ink)]">
                                 {format(checkIn, 'MMM d')} - {format(checkOut, 'MMM d')}
                             </span>
-                            <span className="rounded-full border border-[#39ff14]/20 bg-[#39ff14]/10 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#39ff14]">
+                            <span className="rounded-full border border-[var(--inn-line)] bg-[var(--inn-mist)] px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--ink-blue)]">
                                 {nights} {nights === 1 ? 'night' : 'nights'}
                             </span>
                         </div>
                     ) : (
-                        <p className="mt-3 text-sm italic text-slate-500">No dates selected</p>
+                        <p className="mt-3 text-sm italic text-[var(--inn-muted)]">No dates selected</p>
                     )}
                 </div>
 
-                <div className="rounded-[1.35rem] border border-white/8 bg-white/[0.03] p-4">
+                <div className="rounded-md border border-[var(--inn-line)] bg-[var(--inn-mist)] p-4">
                     <div className="flex items-center gap-2">
-                        <BedDouble size={16} className="text-[#39ff14]" />
-                        <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-slate-500">
+                        <BedDouble size={16} className="text-[var(--ink-blue)]" />
+                        <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--inn-muted)]">
                             Room
                         </span>
                     </div>
                     {selectedRoom ? (
                         <div className="mt-3">
-                            <p className="font-semibold text-white">{selectedRoom.name}</p>
-                            <p className="mt-1 text-sm text-slate-400">{currency} {selectedRoom.pricePerNight} per night</p>
+                            <p className="font-semibold text-[var(--inn-ink)]">{selectedRoom.name}</p>
+                            <p className="mt-1 text-sm text-[var(--inn-muted)]">{currency} {selectedRoom.pricePerNight} per night</p>
                         </div>
                     ) : (
-                        <p className="mt-3 text-sm italic text-slate-500">No room selected</p>
+                        <p className="mt-3 text-sm italic text-[var(--inn-muted)]">No room selected</p>
                     )}
                 </div>
 
                 {guestName && (
-                    <div className="rounded-[1.35rem] border border-white/8 bg-white/[0.03] p-4">
+                    <div className="rounded-md border border-[var(--inn-line)] bg-[var(--inn-mist)] p-4">
                         <div className="flex items-center gap-2">
-                            <UserRound size={16} className="text-[#39ff14]" />
-                            <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-slate-500">
+                            <UserRound size={16} className="text-[var(--ink-blue)]" />
+                            <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--inn-muted)]">
                                 Guest
                             </span>
                         </div>
-                        <div className="mt-3 space-y-1 text-sm text-slate-300">
-                            <p className="font-semibold text-white">{guestName}</p>
+                        <div className="mt-3 space-y-1 text-sm text-[var(--inn-muted)]">
+                            <p className="font-semibold text-[var(--inn-ink)]">{guestName}</p>
                             <p className="break-all">{guestEmail}</p>
                             <p>{numberOfGuests} {numberOfGuests === 1 ? 'guest' : 'guests'}</p>
                         </div>
@@ -132,26 +132,26 @@ export default function BookingSummary() {
                 )}
 
                 {specialRequests && (
-                    <div className="rounded-[1.35rem] border border-white/8 bg-white/[0.03] p-4">
-                        <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-slate-500">
+                    <div className="rounded-md border border-[var(--inn-line)] bg-[var(--inn-mist)] p-4">
+                        <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--inn-muted)]">
                             Requests
                         </span>
-                        <p className="mt-3 text-sm italic leading-6 text-slate-300">{specialRequests}</p>
+                        <p className="mt-3 text-sm italic leading-6 text-[var(--inn-muted)]">{specialRequests}</p>
                     </div>
                 )}
 
-                <div className="rounded-[1.5rem] border border-[#39ff14]/18 bg-[#39ff14]/8 p-4">
-                    <div className="flex items-center justify-between text-sm text-slate-300">
+                <div className="rounded-[1.5rem] border border-[var(--inn-line)] bg-[var(--inn-mist)] p-4">
+                    <div className="flex items-center justify-between text-sm text-[var(--inn-muted)]">
                         <span>Accommodation</span>
-                        <span className="font-medium text-white">{currency} {total.toFixed(2)}</span>
+                        <span className="font-medium text-[var(--inn-ink)]">{currency} {total.toFixed(2)}</span>
                     </div>
-                    <div className="mt-2 flex items-center justify-between text-sm text-slate-300">
+                    <div className="mt-2 flex items-center justify-between text-sm text-[var(--inn-muted)]">
                         <span>City Tax (estimated)</span>
-                        <span className="font-medium text-white">{currency} {cityTaxTotal.toFixed(2)}</span>
+                        <span className="font-medium text-[var(--inn-ink)]">{currency} {cityTaxTotal.toFixed(2)}</span>
                     </div>
-                    <div className="mt-4 flex items-center justify-between border-t border-[#39ff14]/18 pt-4">
-                        <span className="font-semibold text-white">Total</span>
-                        <span className="text-2xl font-black text-[#39ff14]">
+                    <div className="mt-4 flex items-center justify-between border-t border-[var(--inn-line)] pt-4">
+                        <span className="font-semibold text-[var(--inn-ink)]">Total</span>
+                        <span className="text-2xl font-black text-[var(--ink-blue)]">
                             {currency} {(total + cityTaxTotal).toFixed(2)}
                         </span>
                     </div>

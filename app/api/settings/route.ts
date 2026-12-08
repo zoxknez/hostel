@@ -1,9 +1,11 @@
+import { isBookingDemo } from '@/lib/booking-demo';
 import { NextRequest, NextResponse } from 'next/server';
 import prisma from '@/lib/db';
 import { requireAdminRequest } from '@/lib/admin-session';
-import { getHostelSettings } from '@/lib/settings';
+import { defaultHostelSettings, getHostelSettings } from '@/lib/settings';
 
 export async function GET() {
+    if (isBookingDemo()) return NextResponse.json(defaultHostelSettings);
     try {
         const settings = await getHostelSettings();
 

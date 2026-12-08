@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useContext, useState, ReactNode } from 'react';
+import React, { createContext, useContext, useState, useCallback, ReactNode } from 'react';
 
 interface BookingState {
     checkIn: Date | undefined;
@@ -39,25 +39,25 @@ const BookingContext = createContext<BookingContextType | undefined>(undefined);
 export function BookingProvider({ children }: { children: ReactNode }) {
     const [state, setState] = useState<BookingState>(initialState);
 
-    const setDates = (checkIn: Date | undefined, checkOut: Date | undefined) => {
+    const setDates = useCallback((checkIn: Date | undefined, checkOut: Date | undefined) => {
         setState((prev) => ({ ...prev, checkIn, checkOut }));
-    };
+    }, []);
 
-    const setRoomId = (roomId: string | null) => {
+    const setRoomId = useCallback((roomId: string | null) => {
         setState((prev) => ({ ...prev, roomId }));
-    };
+    }, []);
 
-    const setGuestDetails = (details: Partial<BookingState>) => {
+    const setGuestDetails = useCallback((details: Partial<BookingState>) => {
         setState((prev) => ({ ...prev, ...details }));
-    };
+    }, []);
 
-    const setStep = (step: number) => {
+    const setStep = useCallback((step: number) => {
         setState((prev) => ({ ...prev, step }));
-    };
+    }, []);
 
-    const reset = () => {
+    const reset = useCallback(() => {
         setState(initialState);
-    };
+    }, []);
 
     return (
         <BookingContext.Provider

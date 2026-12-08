@@ -22,6 +22,7 @@ export default function RoomSelector() {
     const hasAvailableRooms = rooms.some((room) => availabilityByRoomId[room.id]?.available);
 
     useEffect(() => {
+        const controller = new AbortController();
         async function fetchRooms() {
             if (!checkIn || !checkOut) {
                 return;
@@ -30,7 +31,7 @@ export default function RoomSelector() {
             try {
                 setLoading(true);
                 setError(null);
-                const res = await fetch('/api/rooms');
+                const res = await fetch('/api/rooms', { signal: controller.signal });
                 if (!res.ok) {
                     throw new Error('Failed to load rooms');
                 }
@@ -41,7 +42,7 @@ export default function RoomSelector() {
                 const availabilityEntries = await Promise.all(
                     data.map(async (room) => {
                         const availabilityRes = await fetch(
-                            `/api/rooms/${room.id}/availability?startDate=${startDate}&endDate=${endDate}`
+                            `/api/rooms/${room.id}/availability?startDate=${startDate}&endDate=${endDate}`, { signal: controller.signal }
                         );
 
                         if (!availabilityRes.ok) {
@@ -53,29 +54,33 @@ export default function RoomSelector() {
                     })
                 );
 
+                if (controller.signal.aborted) return;
                 const availabilityMap = Object.fromEntries(availabilityEntries);
                 setRooms(data);
                 setAvailabilityByRoomId(availabilityMap);
 
-                if (roomId && availabilityMap[roomId]?.available === false) {
-                    setRoomId(null);
-                }
             } catch (error) {
+                if (controller.signal.aborted) return;
                 console.error('Error loading rooms:', error);
                 setError('Available rooms could not be loaded right now. Please try again.');
             } finally {
-                setLoading(false);
+                if (!controller.signal.aborted) setLoading(false);
             }
         }
 
         void fetchRooms();
-    }, [checkIn, checkOut, roomId, setRoomId]);
+        return () => controller.abort();
+    }, [checkIn, checkOut]);
+
+    useEffect(() => {
+        if (!loading && !error && roomId && !availabilityByRoomId[roomId]?.available) setRoomId(null);
+    }, [availabilityByRoomId, error, loading, roomId, setRoomId]);
 
     if (loading) {
         return (
             <div className="grid gap-6 md:grid-cols-2">
                 {[1, 2].map((item) => (
-                    <div key={item} className="h-72 animate-pulse rounded-[1.8rem] border border-white/8 bg-white/[0.04]" />
+                    <div key={item} className="h-72 animate-pulse rounded-lg border border-[var(--inn-line)] bg-[var(--inn-mist)]" />
                 ))}
             </div>
         );
@@ -84,7 +89,7 @@ export default function RoomSelector() {
     return (
         <div className="space-y-6">
             {error && (
-                <div className="rounded-[1.35rem] border border-red-400/20 bg-red-400/10 px-4 py-3 text-sm text-red-300">
+                <div className="rounded-md border border-red-400/20 bg-red-400/10 px-4 py-3 text-sm text-red-800">
                     {error}
                 </div>
             )}
@@ -106,40 +111,41 @@ export default function RoomSelector() {
                                 }
                             }}
                             disabled={!isAvailable}
-                            className={`group overflow-hidden rounded-[1.8rem] border text-left transition-colors ${
+                            className={`group overflow-hidden rounded-lg border text-left transition-colors ${
                                 isSelected
-                                    ? 'border-[#39ff14]/30 bg-[#39ff14]/8'
-                                    : 'border-white/8 bg-[linear-gradient(135deg,rgba(16,24,51,0.95)_0%,rgba(9,15,34,0.92)_100%)]'
+                                    ? 'border-[var(--inn-line)] bg-[var(--inn-mist)]'
+                                    : 'border-[var(--inn-line)] inn-paper'
                             } ${!isAvailable ? 'cursor-not-allowed opacity-60 grayscale-[0.15]' : ''}`}
                         >
                             <div className="relative h-52 overflow-hidden">
                                 <Image
-                                    src={room.images[0]}
+                                    src={room.images[0] || "/logo.png"}
                                     alt={room.name}
                                     fill
+                                    sizes="(max-width: 720px) 100vw, 36vw"
                                     className="object-cover transition-transform duration-700 group-hover:scale-105"
                                 />
                                 <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(5,8,22,0.06)_0%,rgba(5,8,22,0.78)_100%)]" />
-                                <div className="absolute right-4 top-4 rounded-full border border-white/10 bg-[#08101f]/80 px-3 py-1.5 text-sm font-bold text-[#39ff14]">
+                                <div className="absolute right-4 top-4 rounded-full border border-[var(--inn-line)] bg-[var(--inn-mist)] px-3 py-1.5 text-sm font-bold text-[var(--ink-blue)]">
                                     EUR {room.pricePerNight}
-                                    <span className="ml-1 text-[10px] text-slate-400">/ night</span>
+                                    <span className="ml-1 text-[10px] text-[var(--inn-muted)]">/ night</span>
                                 </div>
                                 {isSelected && (
-                                    <div className="absolute left-4 top-4 inline-flex items-center gap-2 rounded-full border border-[#39ff14]/20 bg-[#39ff14]/12 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#39ff14]">
+                                    <div className="absolute left-4 top-4 inline-flex items-center gap-2 rounded-full border border-[var(--inn-line)] bg-[var(--inn-mist)] px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-[var(--ink-blue)]">
                                         <CheckCircle2 size={13} />
                                         Selected
                                     </div>
                                 )}
                                 {!isAvailable && (
-                                    <div className="absolute left-4 top-4 inline-flex rounded-full border border-red-400/20 bg-red-400/12 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-red-300">
+                                    <div className="absolute left-4 top-4 inline-flex rounded-full border border-red-400/20 bg-red-400/12 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-red-800">
                                         Unavailable
                                     </div>
                                 )}
                             </div>
 
                             <div className="p-5">
-                                <h3 className="text-2xl font-bold text-white">{room.name}</h3>
-                                <p className="mt-2 text-sm leading-6 text-slate-400">
+                                <h3 className="text-2xl font-bold text-[var(--inn-ink)]">{room.name}</h3>
+                                <p className="mt-2 text-sm leading-6 text-[var(--inn-muted)]">
                                     {room.description ?? 'Comfortable stay in the heart of Belgrade.'}
                                 </p>
 
@@ -147,7 +153,7 @@ export default function RoomSelector() {
                                     {room.amenities.slice(0, 3).map((amenity) => (
                                         <span
                                             key={amenity}
-                                            className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-300"
+                                            className="rounded-full border border-[var(--inn-line)] bg-[var(--inn-mist)] px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--inn-muted)]"
                                         >
                                             {amenity}
                                         </span>
@@ -155,17 +161,17 @@ export default function RoomSelector() {
                                 </div>
 
                                 {!isAvailable && availability?.reason && (
-                                    <p className="mt-4 text-xs leading-5 text-red-300">{availability.reason}</p>
+                                    <p className="mt-4 text-xs leading-5 text-red-800">{availability.reason}</p>
                                 )}
 
-                                <div className="mt-5 flex items-center justify-between border-t border-white/8 pt-4">
-                                    <div className="flex flex-wrap gap-4 text-xs text-slate-400">
+                                <div className="mt-5 flex items-center justify-between border-t border-[var(--inn-line)] pt-4">
+                                    <div className="flex flex-wrap gap-4 text-xs text-[var(--inn-muted)]">
                                         <span className="inline-flex items-center gap-2">
-                                            <Users size={14} className="text-[#39ff14]" />
+                                            <Users size={14} className="text-[var(--ink-blue)]" />
                                             {room.capacity} guests
                                         </span>
                                         <span className="inline-flex items-center gap-2">
-                                            <BedDouble size={14} className="text-[#39ff14]" />
+                                            <BedDouble size={14} className="text-[var(--ink-blue)]" />
                                             {room.beds} beds
                                         </span>
                                     </div>
@@ -177,18 +183,18 @@ export default function RoomSelector() {
             </div>
 
             {!loading && rooms.length > 0 && !hasAvailableRooms && (
-                <div className="rounded-[1.35rem] border border-amber-400/20 bg-amber-400/10 px-4 py-3 text-sm text-amber-200">
+                <div className="rounded-md border border-amber-400/20 bg-amber-400/10 px-4 py-3 text-sm text-amber-200">
                     No rooms are currently available for the selected dates. Try a different stay window to see more options.
                 </div>
             )}
 
-            <div className="flex flex-col gap-3 rounded-[1.8rem] border border-white/8 bg-[linear-gradient(135deg,rgba(16,24,51,0.95)_0%,rgba(9,15,34,0.92)_100%)] p-5 md:flex-row md:items-center md:justify-between">
+            <div className="flex flex-col gap-3 rounded-lg border border-[var(--inn-line)] inn-paper p-5 md:flex-row md:items-center md:justify-between">
                 <button
                     type="button"
                     onClick={() => setStep(1)}
-                    className="inline-flex items-center gap-3 rounded-full border border-white/10 bg-white/[0.03] px-5 py-3 text-sm font-medium text-slate-300 transition-colors hover:text-white"
+                    className="inline-flex items-center gap-3 rounded-full border border-[var(--inn-line)] bg-[var(--inn-mist)] px-5 py-3 text-sm font-medium text-[var(--inn-muted)] transition-colors hover:text-[var(--inn-ink)]"
                 >
-                    <ArrowLeft size={15} className="text-[#39ff14]" />
+                    <ArrowLeft size={15} className="text-[var(--ink-blue)]" />
                     Back to dates
                 </button>
                 <button
