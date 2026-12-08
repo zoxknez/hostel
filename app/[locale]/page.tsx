@@ -17,7 +17,7 @@ export default async function Home({params}:{params:Promise<{locale:string}>}) {
   <section className="inn-hero inn-shell" id="home">
    <div className="inn-hero-text"><p className="inn-kicker"><span className="inn-dot"/> {c.district}</p><h1>{c.hero}</h1><p className="inn-lead">{c.intro}</p>
    <div className="inn-actions"><Link href="/book" className="inn-button">{n('bookNow')} <ArrowUpRight size={18}/></Link><a className="inn-outline" href="#rooms">{c.explore} <ArrowDown size={16}/></a></div></div>
-   <InnHeroPhotos photos={[galleryMedia[0],galleryMedia[1],galleryMedia[4],galleryMedia[6]]} labels={c} locale={locale}/>
+   <InnHeroPhotos photos={galleryMedia} labels={c} locale={locale}/>
   </section>
   <div className="inn-strip"><div className="inn-shell inn-strip-inner"><span><MapPin size={17}/>{hostel.address}</span><span><Wifi size={17}/>{a('am1')}</span><a href="#about"><DoorOpen size={17}/>{c.stairs} <i className="inn-corner" aria-hidden="true"/></a></div></div>
   <section id="hostel-video" className="inn-shell inn-section inn-video-section" aria-labelledby="inn-video-title">

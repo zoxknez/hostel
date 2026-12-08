@@ -54,7 +54,7 @@ export function InnHeroPhotos({photos,labels,locale}:{photos:readonly Photo[];la
  },[]);
  useEffect(()=>{
   if(!playing||!motionAllowed||hovered||focused||!visible||photos.length<2)return;
-  const timer=window.setInterval(()=>setIndex(i=>(i+1)%photos.length),6000);
+  const timer=window.setInterval(()=>setIndex(i=>(i+1)%photos.length),3000);
   return ()=>window.clearInterval(timer);
  },[playing,motionAllowed,hovered,focused,visible,photos.length]);
  const shift=(step:number)=>{setPlaying(false);setIndex(i=>(i+step+photos.length)%photos.length);};
