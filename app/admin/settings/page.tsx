@@ -120,7 +120,7 @@ export default function AdminSettingsPage() {
                     ← Back to Dashboard
                 </Link>
                 <h1 className="text-4xl font-bold text-white mb-2">Global Settings</h1>
-                <p className="text-slate-500">Configure the live hostel settings stored in the database.</p>
+                <p className="text-slate-400">Configure the live hostel settings stored in the database.</p>
             </header>
 
             {message && (
@@ -142,7 +142,7 @@ export default function AdminSettingsPage() {
                                 value={settings.hostelName}
                                 onChange={handleChange}
                                 disabled={loading}
-                                className="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-2 text-white focus:border-[#39ff14] outline-none transition-colors"
+                                className="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-2 text-white focus:border-[#91b5ff] outline-none transition-colors"
                             />
                         </div>
                         <div>
@@ -153,7 +153,7 @@ export default function AdminSettingsPage() {
                                 value={settings.hostelEmail}
                                 onChange={handleChange}
                                 disabled={loading}
-                                className="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-2 text-white focus:border-[#39ff14] outline-none transition-colors"
+                                className="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-2 text-white focus:border-[#91b5ff] outline-none transition-colors"
                             />
                         </div>
                         <div>
@@ -164,7 +164,7 @@ export default function AdminSettingsPage() {
                                 value={settings.hostelPhone}
                                 onChange={handleChange}
                                 disabled={loading}
-                                className="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-2 text-white focus:border-[#39ff14] outline-none transition-colors"
+                                className="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-2 text-white focus:border-[#91b5ff] outline-none transition-colors"
                             />
                         </div>
                         <div className="grid grid-cols-2 gap-4">
@@ -176,7 +176,7 @@ export default function AdminSettingsPage() {
                                     value={settings.checkInTime}
                                     onChange={handleChange}
                                     disabled={loading}
-                                    className="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-2 text-white focus:border-[#39ff14] outline-none transition-colors"
+                                    className="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-2 text-white focus:border-[#91b5ff] outline-none transition-colors"
                                 />
                             </div>
                             <div>
@@ -187,7 +187,7 @@ export default function AdminSettingsPage() {
                                     value={settings.checkOutTime}
                                     onChange={handleChange}
                                     disabled={loading}
-                                    className="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-2 text-white focus:border-[#39ff14] outline-none transition-colors"
+                                    className="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-2 text-white focus:border-[#91b5ff] outline-none transition-colors"
                                 />
                             </div>
                         </div>
@@ -208,7 +208,7 @@ export default function AdminSettingsPage() {
                                     value={settings.cityTax}
                                     onChange={handleChange}
                                     disabled={loading}
-                                    className="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-2 text-white focus:border-[#39ff14] outline-none transition-colors"
+                                    className="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-2 text-white focus:border-[#91b5ff] outline-none transition-colors"
                                 />
                             </div>
                             <div>
@@ -219,7 +219,7 @@ export default function AdminSettingsPage() {
                                     value={settings.currency}
                                     onChange={handleChange}
                                     disabled={loading}
-                                    className="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-2 text-white focus:border-[#39ff14] outline-none transition-colors"
+                                    className="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-2 text-white focus:border-[#91b5ff] outline-none transition-colors"
                                 />
                             </div>
                         </div>
@@ -232,7 +232,7 @@ export default function AdminSettingsPage() {
                                     value={settings.minAdvanceBooking}
                                     onChange={handleChange}
                                     disabled={loading}
-                                    className="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-2 text-white focus:border-[#39ff14] outline-none transition-colors"
+                                    className="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-2 text-white focus:border-[#91b5ff] outline-none transition-colors"
                                 />
                             </div>
                             <div>
@@ -243,7 +243,7 @@ export default function AdminSettingsPage() {
                                     value={settings.maxAdvanceBooking}
                                     onChange={handleChange}
                                     disabled={loading}
-                                    className="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-2 text-white focus:border-[#39ff14] outline-none transition-colors"
+                                    className="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-2 text-white focus:border-[#91b5ff] outline-none transition-colors"
                                 />
                             </div>
                         </div>
@@ -255,7 +255,7 @@ export default function AdminSettingsPage() {
                                 onChange={handleChange}
                                 disabled={loading}
                                 rows={6}
-                                className="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-2 text-white focus:border-[#39ff14] outline-none transition-colors resize-none"
+                                className="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-2 text-white focus:border-[#91b5ff] outline-none transition-colors resize-none"
                             />
                         </div>
                     </div>
@@ -265,7 +265,7 @@ export default function AdminSettingsPage() {
                     <button
                         type="submit"
                         disabled={loading || saving}
-                        className="btn-primary w-full py-4 text-lg font-bold shadow-[0_0_30px_rgba(57,255,20,0.3)] disabled:opacity-60"
+                        className="btn-primary w-full py-4 text-lg font-bold shadow-[0_0_30px_rgba(145,181,255,0.3)] disabled:opacity-60"
                     >
                         {saving ? 'Saving Changes...' : 'Save Changes'}
                     </button>

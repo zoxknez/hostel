@@ -94,6 +94,7 @@ export function clearAdminSessionCookie(response: NextResponse) {
 }
 
 export async function requireAdminRequest(request: NextRequest) {
+    if (process.env.VERCEL_ENV === 'preview') return NextResponse.json({ error: 'Real admin data is disabled on preview.' }, { status: 403 });
     if (await hasValidAdminSession(request)) {
         return null;
     }

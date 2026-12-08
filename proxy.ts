@@ -11,6 +11,8 @@ export async function proxy(request: NextRequest) {
     const isLoginRoute = request.nextUrl.pathname === '/admin/login';
 
     if (isAdminRoute) {
+        // This exact route uses synthetic, browser-only data. Other routes stay authenticated.
+        if (request.nextUrl.pathname === '/admin/demo' && process.env.VERCEL_ENV === 'preview') return NextResponse.next();
         if (!isLoginRoute && !await hasValidAdminSession(request)) {
             return NextResponse.redirect(new URL('/admin/login', request.url));
         }

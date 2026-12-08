@@ -1,3 +1,4 @@
+import type { Prisma } from '@prisma/client';
 import prisma from '@/lib/db';
 
 export const defaultHostelSettings = {
@@ -13,13 +14,6 @@ export const defaultHostelSettings = {
     cancellationPolicy: null,
 } as const;
 
-export async function getHostelSettings() {
-    return prisma.settings.upsert({
-        where: { id: 'main' },
-        update: {},
-        create: {
-            id: 'main',
-            ...defaultHostelSettings,
-        },
-    });
+export async function getHostelSettings(db: Pick<Prisma.TransactionClient,'settings'> = prisma) {
+    return (await db.settings.findUnique({where:{id:'main'}})) ?? defaultHostelSettings;
 }

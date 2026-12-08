@@ -12,7 +12,9 @@ import { useBooking } from '@/lib/context/BookingContext';
 
 export default function BookingConfirmation({preview}:{preview:boolean}) {
     const router = useRouter();
-    const c = designCopy(useLocale());
+    const locale=useLocale();
+    const c = designCopy(locale);
+    const receipt=({sr:["Zahtev je primljen","Rezervacija još nije potvrđena. Sačuvajte broj zahteva."],de:["Anfrage erhalten","Die Buchung ist noch nicht bestätigt. Bewahren Sie Ihre Referenznummer auf."],ru:["Заявка получена","Бронирование ещё не подтверждено. Сохраните номер заявки."]} as Record<string,[string,string]>)[locale]??["Booking request received","Your booking is not confirmed yet. Keep your request reference."];
     const {
         checkIn,
         checkOut,
@@ -100,10 +102,10 @@ export default function BookingConfirmation({preview}:{preview:boolean}) {
                 <div className="mx-auto flex h-24 w-24 items-center justify-center rounded-full border border-[var(--inn-line)] bg-[var(--inn-mist)] text-[var(--ink-blue)]">
                     <CheckCircle2 size={40} />
                 </div>
-                <h2 className="mt-8 text-4xl font-bold text-[var(--inn-ink)]">Booking Confirmed</h2>
+                <h2 className="mt-8 text-4xl font-bold text-[var(--inn-ink)]">{receipt[0]}</h2>
                 <p className="mx-auto mt-4 max-w-md text-[var(--inn-muted)]">
-                    Your reservation has been placed successfully. We sent the confirmation details to
-                    <span className="font-semibold text-[var(--inn-ink)]"> {guestEmail}</span>.
+                    {receipt[1]}
+                <span className="font-semibold text-[var(--inn-ink)]"> {guestEmail}</span>.
                 </p>
 
                 <div className="mx-auto mt-10 max-w-md rounded-md border border-[var(--inn-line)] bg-[var(--inn-mist)] p-5 text-left">

@@ -1,7 +1,8 @@
 import { isBookingDemo, demoRooms } from '@/lib/booking-demo';
 import { NextRequest, NextResponse } from 'next/server';
 import prisma from '@/lib/db';
-import { isValid, parseISO, startOfDay } from 'date-fns';
+import { parseStayDate } from '@/lib/booking-policy';
+import { roomConflict } from '@/lib/booking-write';
 
 export async function GET(
     request: NextRequest,
@@ -17,10 +18,10 @@ export async function GET(
             return NextResponse.json({ error: 'Missing startDate or endDate' }, { status: 400 });
         }
 
-        const startDate = startOfDay(parseISO(startDateStr));
-        const endDate = startOfDay(parseISO(endDateStr));
+        const startDate = parseStayDate(startDateStr);
+        const endDate = parseStayDate(endDateStr);
 
-        if (!isValid(startDate) || !isValid(endDate) || endDate <= startDate) {
+        if (!startDate || !endDate || endDate <= startDate) {
             return NextResponse.json({ error: 'Invalid booking dates' }, { status: 400 });
         }
 
@@ -34,55 +35,12 @@ export async function GET(
             where: { id },
         });
 
-        if (!room) {
+        if (!room?.isActive) {
             return NextResponse.json({ error: 'Room not found' }, { status: 404 });
         }
 
-        // 2. Check for blocked dates
-        const blockedDates = await prisma.blockedDate.findMany({
-            where: {
-                roomId: id,
-                date: {
-                    gte: startDate,
-                    lte: endDate,
-                },
-            },
-        });
-
-        if (blockedDates.length > 0) {
-            return NextResponse.json({
-                available: false,
-                reason: 'Room is blocked for some selected dates'
-            });
-        }
-
-        // 3. Check for existing bookings
-        // We look for any booking that overlaps with the requested interval
-        const bookings = await prisma.booking.findMany({
-            where: {
-                roomId: id,
-                status: { in: ['PENDING', 'CONFIRMED'] },
-                checkIn: { lt: endDate },
-                checkOut: { gt: startDate },
-            },
-            select: {
-                checkIn: true,
-                checkOut: true,
-            },
-        });
-
-        const hasOverlap = bookings.some((booking) => {
-            const existingStart = startOfDay(booking.checkIn);
-            const existingEnd = startOfDay(booking.checkOut);
-
-            return startDate < existingEnd && endDate > existingStart;
-        });
-
-        return NextResponse.json({
-            available: !hasOverlap,
-            roomName: room.name,
-            pricePerNight: room.pricePerNight
-        });
+        const reason=await roomConflict(prisma,id,startDate,endDate);
+        return NextResponse.json({available:!reason,reason:reason??undefined,roomName:room.name,pricePerNight:room.pricePerNight});
     } catch (error) {
         console.error('Error checking availability:', error);
         return NextResponse.json({ error: 'Failed to check availability' }, { status: 500 });

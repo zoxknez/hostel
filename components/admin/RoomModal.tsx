@@ -89,7 +89,7 @@ export default function RoomModal({ isOpen, onClose, onSave, room }: RoomModalPr
                                 value={formData.name}
                                 onChange={handleChange}
                                 required
-                                className="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-2 text-white focus:border-[#39ff14] outline-none"
+                                className="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-2 text-white focus:border-[#91b5ff] outline-none"
                             />
                         </div>
                         <div className="space-y-2">
@@ -98,7 +98,7 @@ export default function RoomModal({ isOpen, onClose, onSave, room }: RoomModalPr
                                 name="type"
                                 value={formData.type}
                                 onChange={handleChange}
-                                className="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-2 text-white focus:border-[#39ff14] outline-none [&>option]:text-black"
+                                className="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-2 text-white focus:border-[#91b5ff] outline-none [&>option]:text-black"
                             >
                                 <option value="Standard">Standard</option>
                                 <option value="Deluxe">Deluxe</option>
@@ -115,7 +115,7 @@ export default function RoomModal({ isOpen, onClose, onSave, room }: RoomModalPr
                                 onChange={handleChange}
                                 required
                                 min="0"
-                                className="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-2 text-white focus:border-[#39ff14] outline-none"
+                                className="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-2 text-white focus:border-[#91b5ff] outline-none"
                             />
                         </div>
                         <div className="space-y-2">
@@ -127,7 +127,7 @@ export default function RoomModal({ isOpen, onClose, onSave, room }: RoomModalPr
                                 onChange={handleChange}
                                 required
                                 min="1"
-                                className="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-2 text-white focus:border-[#39ff14] outline-none"
+                                className="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-2 text-white focus:border-[#91b5ff] outline-none"
                             />
                         </div>
                     </div>
@@ -139,7 +139,7 @@ export default function RoomModal({ isOpen, onClose, onSave, room }: RoomModalPr
                             value={formData.description}
                             onChange={handleChange}
                             rows={3}
-                            className="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-2 text-white focus:border-[#39ff14] outline-none resize-none"
+                            className="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-2 text-white focus:border-[#91b5ff] outline-none resize-none"
                         />
                     </div>
 
@@ -173,13 +173,13 @@ export default function RoomModal({ isOpen, onClose, onSave, room }: RoomModalPr
                             ))}
 
                             {/* Upload Button */}
-                            <label className="border border-dashed border-white/20 rounded-lg flex flex-col items-center justify-center cursor-pointer hover:border-[#39ff14]/50 hover:bg-[#39ff14]/5 transition-all aspect-square relative">
+                            <label className="border border-dashed border-white/20 rounded-lg flex flex-col items-center justify-center cursor-pointer hover:border-[#91b5ff]/50 hover:bg-[#91b5ff]/5 transition-all aspect-square relative">
                                 {loading ? (
                                     <span className="text-xs text-slate-400 animate-pulse">Uploading...</span>
                                 ) : (
                                     <>
-                                        <span className="text-2xl text-slate-500 mb-1">+</span>
-                                        <span className="text-xs text-slate-500">Add Image</span>
+                                        <span className="text-2xl text-slate-400 mb-1">+</span>
+                                        <span className="text-xs text-slate-400">Add Image</span>
                                     </>
                                 )}
                                 <input
@@ -225,7 +225,7 @@ export default function RoomModal({ isOpen, onClose, onSave, room }: RoomModalPr
                         <button
                             type="submit"
                             disabled={loading}
-                            className="btn-primary px-8 py-2 shadow-[0_0_20px_rgba(57,255,20,0.3)]"
+                            className="btn-primary px-8 py-2 shadow-[0_0_20px_rgba(145,181,255,0.3)]"
                         >
                             {loading ? 'Saving...' : 'Save Room'}
                         </button>

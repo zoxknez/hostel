@@ -60,7 +60,7 @@ export default function AdminDashboard() {
         <div className="space-y-12">
             <header>
                 <h1 className="text-4xl font-bold text-white mb-2">Dashboard Overview</h1>
-                <p className="text-slate-500 text-lg">Welcome back. Here&apos;s what&apos;s happening today.</p>
+                <p className="text-slate-400 text-lg">Welcome back. Here&apos;s what&apos;s happening today.</p>
             </header>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -98,7 +98,7 @@ export default function AdminDashboard() {
             <div className="space-y-6">
                 <div className="flex items-center justify-between">
                     <h2 className="text-2xl font-bold text-white">Recent Activities</h2>
-                    <Link href="/admin/bookings" className="text-[#39ff14] hover:text-[#39ff14]/80 text-sm font-bold uppercase tracking-wider">
+                    <Link href="/admin/bookings" className="text-[#91b5ff] hover:text-[#91b5ff]/80 text-sm font-bold uppercase tracking-wider">
                         View All Bookings →
                     </Link>
                 </div>
@@ -113,22 +113,22 @@ export default function AdminDashboard() {
                     <Link href="/admin/rooms" className="glass-card p-6 flex flex-col items-center justify-center text-center hover:bg-white/5 transition-colors group">
                         <span className="text-3xl mb-3 group-hover:scale-110 transition-transform">🏨</span>
                         <span className="text-white font-bold">Rooms</span>
-                        <span className="text-xs text-slate-500 mt-1">Manage inventory</span>
+                        <span className="text-xs text-slate-400 mt-1">Manage inventory</span>
                     </Link>
                     <Link href="/admin/calendar" className="glass-card p-6 flex flex-col items-center justify-center text-center hover:bg-white/5 transition-colors group">
                         <span className="text-3xl mb-3 group-hover:scale-110 transition-transform">📅</span>
                         <span className="text-white font-bold">Calendar</span>
-                        <span className="text-xs text-slate-500 mt-1">Occupancy view</span>
+                        <span className="text-xs text-slate-400 mt-1">Occupancy view</span>
                     </Link>
                     <Link href="/admin/bookings" className="glass-card p-6 flex flex-col items-center justify-center text-center hover:bg-white/5 transition-colors group">
                         <span className="text-3xl mb-3 group-hover:scale-110 transition-transform">🧾</span>
                         <span className="text-white font-bold">Bookings</span>
-                        <span className="text-xs text-slate-500 mt-1">Reservation queue</span>
+                        <span className="text-xs text-slate-400 mt-1">Reservation queue</span>
                     </Link>
                     <Link href="/admin/settings" className="glass-card p-6 flex flex-col items-center justify-center text-center hover:bg-white/5 transition-colors group">
                         <span className="text-3xl mb-3 group-hover:scale-110 transition-transform">⚙️</span>
                         <span className="text-white font-bold">Settings</span>
-                        <span className="text-xs text-slate-500 mt-1">Global config</span>
+                        <span className="text-xs text-slate-400 mt-1">Global config</span>
                     </Link>
                 </div>
             </div>

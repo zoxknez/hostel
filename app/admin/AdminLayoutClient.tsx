@@ -21,6 +21,7 @@ export default function AdminLayoutClient({ children }: { children: React.ReactN
     const [isSidebarOpen, setIsSidebarOpen] = useState(false);
     const [loading, setLoading] = useState(false);
     const isLoginPage = pathname === '/admin/login';
+    if (pathname === '/admin/demo') return <main className="ops-demo-shell">{children}</main>;
 
     const handleLogout = async () => {
         try {
@@ -44,7 +45,7 @@ export default function AdminLayoutClient({ children }: { children: React.ReactN
                     alt="Hostel Downtown Inn"
                     width={40}
                     height={40}
-                    className="w-10 h-10 rounded-xl shadow-[0_0_15px_rgba(57,255,20,0.3)] object-cover"
+                    className="w-10 h-10 rounded-xl shadow-[0_0_15px_rgba(145,181,255,0.3)] object-cover"
                 />
                 <span className="font-heading font-bold text-white text-lg tracking-wide">Admin Panel</span>
             </Link>
@@ -58,16 +59,16 @@ export default function AdminLayoutClient({ children }: { children: React.ReactN
                             href={item.href}
                             onClick={() => setIsSidebarOpen(false)}
                             className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all relative group ${isActive
-                                ? 'text-[#39ff14] bg-[#39ff14]/10 border border-[#39ff14]/20'
+                                ? 'text-[#91b5ff] bg-[#91b5ff]/10 border border-[#91b5ff]/20'
                                 : 'text-slate-400 hover:text-white hover:bg-white/5'
                                 }`}
                         >
-                            <item.icon size={20} className={isActive ? 'text-[#39ff14]' : 'text-slate-400 group-hover:text-white transition-colors'} />
+                            <item.icon size={20} className={isActive ? 'text-[#91b5ff]' : 'text-slate-400 group-hover:text-white transition-colors'} />
                             <span className="font-medium">{item.label}</span>
                             {isActive && (
                                 <motion.div
                                     layoutId="active-pill"
-                                    className="absolute left-0 w-1 h-8 rounded-r-full bg-[#39ff14]"
+                                    className="absolute left-0 w-1 h-8 rounded-r-full bg-[#91b5ff]"
                                 />
                             )}
                         </Link>
@@ -99,12 +100,12 @@ export default function AdminLayoutClient({ children }: { children: React.ReactN
                             alt="Hostel Downtown Inn"
                             width={32}
                             height={32}
-                            className="w-8 h-8 rounded-lg shadow-[0_0_10px_rgba(57,255,20,0.3)] object-cover"
+                            className="w-8 h-8 rounded-lg shadow-[0_0_10px_rgba(145,181,255,0.3)] object-cover"
                         />
                         <span className="font-bold text-white">Admin</span>
                     </div>
                     <button
-                        onClick={() => setIsSidebarOpen(true)}
+                        aria-label="Open navigation" aria-expanded={isSidebarOpen} onClick={() => setIsSidebarOpen(true)}
                         className="p-2 text-white hover:bg-white/10 rounded-lg transition-colors"
                     >
                         <Menu size={24} />
@@ -131,7 +132,7 @@ export default function AdminLayoutClient({ children }: { children: React.ReactN
                             className="fixed inset-y-0 left-0 w-64 bg-[#050816] border-r border-white/10 z-50 md:hidden"
                         >
                             <div className="absolute top-4 right-4">
-                                <button onClick={() => setIsSidebarOpen(false)} className="text-slate-400 hover:text-white">
+                                <button aria-label="Close navigation" onClick={() => setIsSidebarOpen(false)} className="text-slate-400 hover:text-white">
                                     <X size={20} />
                                 </button>
                             </div>
@@ -149,8 +150,8 @@ export default function AdminLayoutClient({ children }: { children: React.ReactN
             )}
 
             {/* Main Content */}
-            <main className={`flex-1 overflow-y-auto w-full ${!isLoginPage ? 'md:pl-64' : ''}`}>
-                <div className={`p-4 md:p-12 max-w-7xl mx-auto ${isLoginPage ? 'flex items-center justify-center min-h-screen' : ''}`}>
+            <main className={`flex-1 min-w-0 w-full ${!isLoginPage ? 'md:pl-64' : ''}`}>
+                <div className={`p-4 md:p-12 max-w-7xl mx-auto ${isLoginPage ? 'flex items-center justify-center min-h-[90svh]' : ''}`}>
                     {children}
                 </div>
             </main>

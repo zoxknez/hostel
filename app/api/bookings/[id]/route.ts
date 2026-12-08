@@ -1,69 +1,53 @@
 import { NextRequest, NextResponse } from 'next/server';
 import prisma from '@/lib/db';
 import { requireAdminRequest } from '@/lib/admin-session';
+import { canTransition, isOccupying, isStatus, nextTimestamps } from '@/lib/booking-policy';
+import type { BookingStatus } from '@/lib/booking-policy';
+import { BookingWriteError, roomConflict, withRoomWrite } from '@/lib/booking-write';
 
-const validBookingStatuses = new Set(['PENDING', 'CONFIRMED', 'CANCELLED', 'COMPLETED', 'NO_SHOW']);
-
-// PATCH: Update booking status
-export async function PATCH(
-    request: NextRequest,
-    { params }: { params: Promise<{ id: string }> }
-) {
-    const unauthorizedResponse = await requireAdminRequest(request);
-    if (unauthorizedResponse) {
-        return unauthorizedResponse;
-    }
-
-    try {
-        const { id } = await params;
-        const body = await request.json();
-        const { status, internalNotes } = body;
-
-        if (typeof status !== 'string' || !validBookingStatuses.has(status)) {
-            return NextResponse.json({ error: 'Invalid booking status' }, { status: 400 });
+async function change(id:string,status:BookingStatus,notes?:string|null) {
+    const row=await prisma.booking.findUnique({where:{id},select:{roomId:true}});
+    if(!row) throw new BookingWriteError(404,'Booking not found.');
+    return withRoomWrite(row.roomId,async tx=>{
+        const current=await tx.booking.findUnique({where:{id},include:{room:true}});
+        if(!current) throw new BookingWriteError(404,'Booking not found.');
+        if(!canTransition(current.status,status)) throw new BookingWriteError(409,'This status change is not allowed.');
+        if(isOccupying(status)&&status!==current.status) {
+            if(!current.room.isActive) throw new BookingWriteError(409,'Room is no longer available.');
+            const conflict=await roomConflict(tx,current.roomId,current.checkIn,current.checkOut,id);
+            if(conflict) throw new BookingWriteError(409,conflict);
         }
-
-        const booking = await prisma.booking.update({
-            where: { id },
-            data: {
-                status,
-                internalNotes: typeof internalNotes === 'string' && internalNotes.trim() ? internalNotes.trim() : null,
-                confirmedAt: status === 'CONFIRMED' ? new Date() : null,
-                cancelledAt: status === 'CANCELLED' ? new Date() : null,
-            },
-            include: {
-                room: true,
-            }
-        });
-
-        return NextResponse.json(booking);
-    } catch (error) {
-        console.error('Error updating booking:', error);
-        return NextResponse.json({ error: 'Failed to update booking' }, { status: 500 });
-    }
+        return tx.booking.update({where:{id},data:{status,...nextTimestamps(current,status),
+            ...(notes!==undefined?{internalNotes:notes}:{}),
+        },include:{room:true}});
+    });
 }
 
-// DELETE: Cancel booking
-export async function DELETE(
-    request: NextRequest,
-    { params }: { params: Promise<{ id: string }> }
-) {
-    const unauthorizedResponse = await requireAdminRequest(request);
-    if (unauthorizedResponse) {
-        return unauthorizedResponse;
+function failure(error:unknown) {
+    if(error instanceof BookingWriteError) return NextResponse.json({error:error.message},{status:error.status});
+    return NextResponse.json({error:'Could not save the booking update.'},{status:500});
+}
+
+type Context={params:Promise<{id:string}>};
+export async function PATCH(request:NextRequest,{params}:Context) {
+    const denied=await requireAdminRequest(request);
+    if(denied)return denied;
+    const body=await request.json().catch(()=>null);
+    if(!body || !isStatus(body.status) || (body.internalNotes!=null &&
+        (typeof body.internalNotes!=='string' || body.internalNotes.length>4000))) {
+        return NextResponse.json({error:'Invalid status or notes.'},{status:400});
     }
+    const {id}=await params;
+    try {return NextResponse.json(await change(id,body.status,
+        typeof body.internalNotes==='string'?body.internalNotes.trim()||null:undefined));}
+    catch(error){return failure(error);}
+}
 
-    try {
-        const { id } = await params;
-
-        // Hard delete as requested
-        await prisma.booking.delete({
-            where: { id },
-        });
-
-        return NextResponse.json({ message: 'Booking deleted', id });
-    } catch (error) {
-        console.error('Error cancelling booking:', error);
-        return NextResponse.json({ error: 'Failed to cancel booking' }, { status: 500 });
-    }
+// Compatibility for old clients. Cancels an active booking without deleting its history.
+export async function DELETE(request:NextRequest,{params}:Context) {
+    const denied=await requireAdminRequest(request);
+    if(denied)return denied;
+    const {id}=await params;
+    try {return NextResponse.json(await change(id,'CANCELLED'));}
+    catch(error){return failure(error);}
 }

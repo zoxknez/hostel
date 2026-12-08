@@ -1,144 +1,70 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { format } from 'date-fns';
-import BookingDetailsModal from './BookingDetailsModal';
+import { useEffect, useRef, useState } from 'react';
 import type { BookingListItem } from '@/lib/types';
+import type { BookingStatus } from '@/lib/booking-policy';
+import BookingDetailsModal from './BookingDetailsModal';
+import { adminDate, eur, bookingLabel } from './booking-display';
 
-export type BookingStatusFilter = 'ALL' | 'PENDING' | 'CONFIRMED' | 'CANCELLED' | 'COMPLETED';
+export type BookingStatusFilter = 'ALL'|BookingStatus;
+export type BookingData = {rows:BookingListItem[];save:(id:string,status:BookingStatus,notes:string)=>Promise<void>};
+type Props={limit?:number;statusFilter?:BookingStatusFilter;query?:string;demo?:BookingData};
+export default function BookingList({limit,statusFilter='ALL',query='',demo}:Props){
+    const [rows,setRows]=useState<BookingListItem[]|null>(null);
+    const [failure,setFailure]=useState('');
+    const [notice,setNotice]=useState('');
+    const [retry,setRetry]=useState(0);
+    const [selected,setSelected]=useState<BookingListItem|null>(null);
+    const focus=useRef<HTMLButtonElement|null>(null);
+    const fallback=useRef<HTMLDivElement>(null);
 
-function filterBookings(bookings: BookingListItem[], limit?: number, statusFilter: BookingStatusFilter = 'ALL') {
-    const filtered = statusFilter === 'ALL'
-        ? bookings
-        : bookings.filter((booking) => booking.status === statusFilter);
+    useEffect(()=>{
+        if(demo)return;
+        const abort=new AbortController();
+        void (async()=>{
+            try{
+                const res=await fetch('/api/bookings',{cache:'no-store',signal:abort.signal});
+                if(!res.ok)throw new Error(res.status===401?'Your session expired. Sign in again.':'Could not load reservations.');
+                const response=await res.json();
+                if(!Array.isArray(response))throw new Error('Invalid response.');
+                if(!abort.signal.aborted)setRows(response);
+            }catch(e){if(!abort.signal.aborted)setFailure(e instanceof Error?e.message:'Could not load reservations.');}
+        })();
+        return()=>abort.abort();
+    },[demo,retry]);
 
-    return limit ? filtered.slice(0, limit) : filtered;
-}
+    const data=demo?.rows??rows;
+    const search=query.trim().toLowerCase();
+    const shown=(data??[]).filter(row=>(statusFilter==='ALL'||row.status===statusFilter)&&
+        (!search||[row.guestName,row.bookingNumber,row.room?.name].some(x=>x?.toLowerCase().includes(search)))).slice(0,limit);
 
-export default function BookingList({ limit, statusFilter = 'ALL' }: { limit?: number; statusFilter?: BookingStatusFilter }) {
-    const [bookings, setBookings] = useState<BookingListItem[]>([]);
-    const [loading, setLoading] = useState(true);
-    const [selectedBooking, setSelectedBooking] = useState<BookingListItem | null>(null);
-
-    useEffect(() => {
-        let active = true;
-
-        async function loadBookings() {
-            try {
-                setLoading(true);
-                const res = await fetch('/api/bookings');
-                if (!res.ok) {
-                    throw new Error('Failed to fetch bookings');
-                }
-
-                const data = (await res.json()) as BookingListItem[];
-                if (active) {
-                    setBookings(filterBookings(data, limit, statusFilter));
-                }
-            } catch (err) {
-                console.error('Failed to fetch bookings:', err);
-            } finally {
-                if (active) {
-                    setLoading(false);
-                }
-            }
+    async function save(id:string,status:BookingStatus,notes:string){
+        if(demo)await demo.save(id,status,notes);
+        else {
+            const res=await fetch('/api/bookings/'+encodeURIComponent(id),{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({status,internalNotes:notes})});
+            const body=await res.json().catch(()=>null);
+            if(!res.ok)throw new Error(res.status===401?'Your session expired. Sign in again.':body?.error??'Could not save reservation.');
+            setRows(prev=>prev?.map(row=>row.id===id?body:row)??[]);
         }
-
-        void loadBookings();
-
-        return () => {
-            active = false;
-        };
-    }, [limit, statusFilter]);
-
-    const refreshBookings = async () => {
-        const res = await fetch('/api/bookings');
-        if (!res.ok) {
-            throw new Error('Failed to refresh bookings');
-        }
-
-        const data = (await res.json()) as BookingListItem[];
-        setBookings(filterBookings(data, limit, statusFilter));
-    };
-
-    const getStatusStyle = (status: string) => {
-        switch (status) {
-            case 'CONFIRMED': return 'bg-emerald-400/10 text-emerald-400 border-emerald-400/20';
-            case 'CANCELLED': return 'bg-red-400/10 text-red-400 border-red-400/20';
-            case 'PENDING': return 'bg-amber-400/10 text-amber-400 border-amber-400/20';
-            case 'COMPLETED': return 'bg-cyan-400/10 text-cyan-400 border-cyan-400/20';
-            default: return 'bg-slate-400/10 text-slate-400 border-slate-400/20';
-        }
-    };
-
-    if (loading && bookings.length === 0) {
-        return <div className="p-12 text-center text-slate-500 italic">Loading bookings...</div>;
+        setNotice('Changes saved.');
     }
-
-    return (
-        <div className="overflow-x-auto">
-            <table className="w-full text-left">
-                <thead>
-                    <tr className="bg-white/5 text-slate-500 uppercase text-[10px] tracking-widest border-b border-white/5">
-                        <th className="px-6 py-4 font-bold">Booking info</th>
-                        <th className="px-6 py-4 font-bold">Room</th>
-                        <th className="px-6 py-4 font-bold">Dates</th>
-                        <th className="px-6 py-4 font-bold">Status</th>
-                        <th className="px-6 py-4 font-bold">Total</th>
-                        <th className="px-6 py-4 font-bold text-right">Actions</th>
-                    </tr>
-                </thead>
-                <tbody className="divide-y divide-white/5">
-                    {bookings.map((booking) => (
-                        <tr key={booking.id} className="hover:bg-white/5 transition-colors group">
-                            <td className="px-6 py-4">
-                                <p className="text-white font-bold">{booking.guestName}</p>
-                                <p className="text-cyan-400 text-[10px] font-mono">{booking.bookingNumber}</p>
-                            </td>
-                            <td className="px-6 py-4">
-                                <p className="text-slate-300 text-sm font-medium">{booking.room?.name || 'Unknown'}</p>
-                            </td>
-                            <td className="px-6 py-4 text-xs">
-                                <p className="text-slate-300">
-                                    {format(new Date(booking.checkIn), 'MMM d')} - {format(new Date(booking.checkOut), 'MMM d')}
-                                </p>
-                                <p className="text-slate-500 text-[10px]">{format(new Date(booking.checkIn), 'yyyy')}</p>
-                            </td>
-                            <td className="px-6 py-4">
-                                <span className={`text-[10px] font-black tracking-widest px-2 py-1 rounded inline-block border ${getStatusStyle(booking.status)}`}>
-                                    {booking.status}
-                                </span>
-                            </td>
-                            <td className="px-6 py-4 font-bold text-white">
-                                €{booking.totalPrice.toFixed(0)}
-                            </td>
-                            <td className="px-6 py-4 text-right">
-                                <button
-                                    onClick={() => setSelectedBooking(booking)}
-                                    className="text-slate-500 hover:text-white transition-colors text-sm font-bold uppercase tracking-widest mr-4"
-                                >
-                                    Manage
-                                </button>
-                            </td>
-                        </tr>
-                    ))}
-                    {bookings.length === 0 && (
-                        <tr>
-                            <td colSpan={6} className="px-6 py-20 text-center text-slate-500 italic">
-                                No bookings found.
-                            </td>
-                        </tr>
-                    )}
-                </tbody>
-            </table>
-
-            {selectedBooking && (
-                <BookingDetailsModal
-                    booking={selectedBooking}
-                    onClose={() => setSelectedBooking(null)}
-                    onRefresh={refreshBookings}
-                />
-            )}
-        </div>
-    );
+    function close(){
+        setSelected(null);
+        requestAnimationFrame(()=>{if(focus.current?.isConnected)focus.current.focus();else fallback.current?.focus();});
+    }
+    return <div className="ops-list" tabIndex={-1} ref={fallback} aria-label="Bookings">
+        <div className="ops-sr" role="status">{notice}</div>
+        {failure?<div className="ops-error ops-message" role="alert">{failure} <button type="button" className="ops-button" onClick={()=>{setFailure('');setRows(null);setRetry(i=>i+1);}}>Retry</button></div>:
+        data===null?<p className="ops-message" role="status">Loading bookings…</p>:
+        !shown.length?<p className="ops-message">{data.length?'No bookings match these filters.':'No bookings yet.'}</p>:
+        <><div className="ops-list-head" aria-hidden="true"><span>Guest</span><span>Room & dates</span><span>Status</span><span>Room subtotal</span><span>Action</span></div>
+        <ul>{shown.map(row=><li key={row.id} className="ops-row">
+            <div><strong>{row.guestName}</strong><small>{row.bookingNumber}</small></div>
+            <div><strong>{row.room?.name??'Unknown room'}</strong><small>{adminDate(row.checkIn)} → {adminDate(row.checkOut)}</small></div>
+            <div><span className="ops-status" data-status={row.status}>{bookingLabel(row.status)}</span></div>
+            <div className="ops-amount">{eur(row.totalPrice)}</div>
+            <button type="button" className="ops-button" aria-label={`Manage booking ${row.bookingNumber}`} onClick={e=>{focus.current=e.currentTarget;setNotice('');setSelected(row);}}>Manage</button>
+        </li>)}</ul></>}
+        {selected&&<BookingDetailsModal key={selected.id} booking={selected} onClose={close} onSave={save}/>}
+    </div>;
 }

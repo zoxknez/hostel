@@ -11,7 +11,7 @@ export default function CalendarAdminPage() {
                     ← Back to Dashboard
                 </Link>
                 <h1 className="text-4xl font-bold text-white mb-2">Occupancy Calendar</h1>
-                <p className="text-slate-500">Visual overview of room availability and bookings.</p>
+                <p className="text-slate-400">Visual overview of room availability and bookings.</p>
             </header>
 
             <AdminCalendar />

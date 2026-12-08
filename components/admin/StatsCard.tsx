@@ -18,7 +18,7 @@ const colorMap = {
 
 export default function StatsCard({ label, value, icon, trend, color, highlight }: StatsCardProps) {
     return (
-        <div className={`glass-card p-6 bg-gradient-to-br ${colorMap[color]} ${highlight ? 'ring-2 ring-[#ffff00] ring-offset-4 ring-offset-[#02040a]' : ''}`}>
+        <div className={`glass-card p-6 bg-gradient-to-br ${colorMap[color]} ${highlight ? 'ring-2 ring-[#f4cc85] ring-offset-4 ring-offset-[#02040a]' : ''}`}>
             <div className="flex items-start justify-between mb-4">
                 <div className="w-12 h-12 rounded-xl bg-white/5 flex items-center justify-center text-2xl border border-white/10">
                     {icon}
