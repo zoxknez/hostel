@@ -1,27 +1,42 @@
-import Navigation from "@/components/Navigation";
-import Hero from "@/components/Hero";
-import About from "@/components/About";
-import Features from "@/components/Features";
-import GuestGuides from "@/components/GuestGuides";
-import Rooms from "@/components/Rooms";
-import Testimonials from "@/components/Testimonials";
-import Gallery from "@/components/Gallery";
-import Location from "@/components/Location";
-import Footer from "@/components/Footer";
+import Navigation from '@/components/Navigation';
+import Footer from '@/components/Footer';
+import { InnMap, InnPhotos, InnVideo } from '@/components/InnMedia';
+import { Link } from '@/i18n/routing';
+import { designCopy, guideKeys, hostel } from '@/lib/hostel-design';
+import { galleryMedia } from '@/lib/media';
+import { roomsData } from '@/lib/data';
+import { guestGuides } from '@/lib/guest-guides';
+import { getTranslations } from 'next-intl/server';
+import Image from 'next/image';
+import { ArrowDown, ArrowUpRight, DoorOpen, House, MapPin, Wifi } from 'lucide-react';
 
-export default function Home() {
-  return (
-    <main className="min-h-screen">
-      <Navigation />
-      <Hero />
-      <About />
-      <Features />
-      <Rooms />
-      <Testimonials />
-      <Gallery />
-      <GuestGuides />
-      <Location />
-      <Footer />
-    </main>
-  );
+export default async function Home({params}:{params:Promise<{locale:string}>}) {
+ const {locale}=await params;
+ const c=designCopy(locale);
+ const [n,a,r,g,loc,hero]=await Promise.all(['Navigation','About','Rooms','GuestGuides','Location','Hero'].map(namespace=>getTranslations({locale,namespace})));
+ return <><Navigation/><main id="content">
+  <section className="inn-hero inn-shell" id="home">
+   <div className="inn-hero-text"><p className="inn-kicker"><span className="inn-dot"/> {c.district}</p><h1>{c.hero}</h1><p className="inn-lead">{c.intro}</p>
+   <div className="inn-actions"><Link href="/book" className="inn-button">{n('bookNow')} <ArrowUpRight size={18}/></Link><a className="inn-outline" href="#rooms">{c.explore} <ArrowDown size={16}/></a></div></div>
+   <figure className="inn-hero-photo"><Image src={galleryMedia[0].src} alt={galleryMedia[0].alt} fill preload sizes="(max-width: 800px) 100vw, 56vw" /><span className="inn-photo-stamp" aria-hidden="true">BG<br/>05</span><figcaption><span>01 / DOWNTOWN INN</span><span>KOČE POPOVIĆA 6</span></figcaption></figure>
+  </section>
+  <div className="inn-strip"><div className="inn-shell inn-strip-inner"><span><MapPin size={17}/>{hostel.address}</span><span><Wifi size={17}/>{a('am1')}</span><a href="#about"><DoorOpen size={17}/>{c.stairs} ↗</a></div></div>
+  <section id="rooms" className="inn-section inn-shell">
+   <div className="inn-section-heading"><div><p className="inn-kicker">01 / {n('rooms')}</p><h2>{c.sectionRooms}</h2></div><p>{r('description')}</p></div>
+   <div className="inn-rooms">{roomsData.map((room,i)=>{const k=(['double','four','six'] as const)[i];const title=r(`${k}Title`);return <article className="inn-room" key={room.id}>
+    <InnPhotos cover title={title} labels={c} photos={room.images.map(src=>({src,alt:title}))}/>
+    <div className="inn-room-body"><p className="inn-kicker">0{i+1} / {r(`${k}Eyebrow`)}</p><h3>{title}</h3><p className="inn-room-sub">{r(`${k}Subtitle`)}</p><p>{r(`${k}Desc`)}</p><Link className="inn-textlink" href="/book">{r('bookNow')} ↗</Link></div>
+   </article>})}</div>
+  </section>
+  <section id="about" className="inn-band"><div className="inn-shell inn-split">
+   <div><p className="inn-kicker">02 / {n('about')}</p><h2>{c.sectionStay}</h2><p className="inn-lead">{a.rich('locationDesc',{highlight:chunk=><strong>{chunk}</strong>})}</p><p><a className="inn-textlink" href={hostel.review} target="_blank" rel="noreferrer">{hero('tripAdvisorReviews')} ↗</a></p></div>
+   <aside className="inn-warning"><House size={25} aria-hidden="true"/><h3>{c.stairs}</h3><p>{c.stairsBody}</p><Link className="inn-textlink" href="/guides/house-rules">{g('houseRulesTitle')} ↗</Link></aside>
+   <div id="features" className="inn-amenities"><h3>{a('includedEssentials')}</h3><ul>{[1,2,3,4,5,6].map(i=><li key={i}>{a('am'+i)}</li>)}</ul><div className="inn-feature-row">{[1,2,3].map(i=><div key={i}><strong>{a(`fac${i}Title`)}</strong><p>{a(`fac${i}Desc`)}</p></div>)}</div></div>
+  </div></section>
+  <section id="gallery" className="inn-section inn-shell"><div className="inn-section-heading"><div><p className="inn-kicker">03 / {n('gallery')}</p><h2>{c.sectionGallery}</h2></div><InnVideo labels={c}/></div><InnPhotos title={c.photos} photos={galleryMedia} labels={c}/></section>
+  <section id="guides" className="inn-guides-band"><div className="inn-shell inn-section"><div className="inn-section-heading"><div><p className="inn-kicker">04 / {n('guides')}</p><h2>{c.sectionGuides}</h2></div><Link className="inn-outline" href="/guides">{g('guestGuides')} ↗</Link></div>
+   <div className="inn-guide-list">{guestGuides.map((guide,i)=>{const key=guideKeys[guide.slug as keyof typeof guideKeys];return <Link key={guide.slug} href={`/guides/${guide.slug}`} className="inn-guide-link"><span className="inn-guide-number">0{i+1}</span><div><h3>{g(`${key}Title`)}</h3><p>{g(`${key}Summary`)}</p></div><ArrowUpRight size={22} aria-hidden="true"/></Link>})}</div>
+  </div></section>
+  <section id="location" className="inn-shell inn-section inn-location"><div><p className="inn-kicker">05 / {n('location')}</p><h2>{c.sectionLocation}</h2><p className="inn-lead">{hostel.address}</p><p>{loc('addressDesc')}</p><div className="inn-actions"><a className="inn-button" href={hostel.map} target="_blank" rel="noreferrer">{c.map} ↗</a><a className="inn-outline" href={hostel.tel}>{loc('callUs')} ↗</a></div></div><div className="inn-location-card"><span className="inn-kicker">44.8127 N / 20.4546 E</span><MapPin size={28}/><strong>Koče Popovića 6</strong><InnMap labels={c}/></div></section>
+ </main><Footer/></>;
 }

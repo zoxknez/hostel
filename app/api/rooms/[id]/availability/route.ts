@@ -1,3 +1,4 @@
+import { isBookingDemo, demoRooms } from '@/lib/booking-demo';
 import { NextRequest, NextResponse } from 'next/server';
 import prisma from '@/lib/db';
 import { isValid, parseISO, startOfDay } from 'date-fns';
@@ -21,6 +22,11 @@ export async function GET(
 
         if (!isValid(startDate) || !isValid(endDate) || endDate <= startDate) {
             return NextResponse.json({ error: 'Invalid booking dates' }, { status: 400 });
+        }
+
+        if (isBookingDemo()) {
+            const room = demoRooms.find(item => item.id === id);
+            return room ? NextResponse.json({available: true, roomName: room.name, pricePerNight: room.pricePerNight}) : NextResponse.json({error:'Demo room not found'},{status:404});
         }
 
         // 1. Check if room exists

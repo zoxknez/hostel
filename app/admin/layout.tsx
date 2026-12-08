@@ -1,19 +1,6 @@
 import type { Metadata } from "next";
-import { Outfit, Inter } from "next/font/google";
 import '../globals.css';
 import AdminLayoutClient from "./AdminLayoutClient";
-
-const outfit = Outfit({
-  subsets: ["latin"],
-  variable: "--font-outfit",
-  display: "swap",
-});
-
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-inter",
-  display: "swap",
-});
 
 export const metadata: Metadata = {
   title: "Admin Panel | Hostel Downtown Inn",
@@ -22,7 +9,7 @@ export const metadata: Metadata = {
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
     return (
-        <html lang="en" className={`${outfit.variable} ${inter.variable}`} suppressHydrationWarning>
+        <html lang="en" suppressHydrationWarning>
             <body className="antialiased bg-primary text-white font-body">
                 <AdminLayoutClient>
                     {children}

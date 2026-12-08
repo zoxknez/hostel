@@ -1,3 +1,4 @@
+import { isBookingDemo } from '@/lib/booking-demo';
 import crypto from 'node:crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import prisma from '@/lib/db';
@@ -58,6 +59,7 @@ export async function GET(request: NextRequest) {
 
 // POST: Create a new booking
 export async function POST(request: NextRequest) {
+    if (isBookingDemo()) return NextResponse.json({ demo: true });
     try {
         const body = await request.json();
         const {
