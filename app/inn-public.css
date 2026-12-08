@@ -64,7 +64,17 @@
 .inn-photo span{position:absolute;bottom:.5rem;left:.5rem;color:white;background:#202980;padding:.32rem .5rem;font:670 .68rem/1.4 ui-monospace,monospace}
 .inn-photo:hover img{filter:saturate(1.08)}
 .inn-photo-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.55rem}
-.inn-video video{max-width:100%;width:min(35rem,100%);max-height:24rem}
+.inn-official-logo{display:block;width:2.75rem;height:2.75rem;object-fit:contain}
+.inn-hero-photo figcaption{align-items:center;padding:.25rem .55rem .25rem .8rem}
+.inn-carousel-controls{display:flex;gap:.2rem}
+.inn-carousel-controls button{display:grid;place-items:center;width:2.75rem;height:2.75rem;color:inherit;background:transparent;border:1px solid transparent;border-radius:.2rem;cursor:pointer}
+.inn-carousel-controls button:hover,.inn-carousel-controls button:focus-visible{border-color:#fff;background:#fff2;outline-offset:2px}
+.inn-video-section{display:grid;grid-template-columns:minmax(0,.78fr) minmax(0,1.35fr);align-items:center;gap:clamp(1rem,5vw,5rem);border-bottom:1px solid #b6b8c5}
+.inn-video-section h2{font-size:clamp(1.85rem,4vw,3.35rem);line-height:1.06;margin:.4em 0;letter-spacing:-.045em}
+.inn-video{min-width:0;background:#182254;border:1px solid #b6b8c5;box-shadow:0 14px 30px #18225416}
+.inn-video video{display:block;width:100%;aspect-ratio:16/9;max-height:70vh;object-fit:contain;background:#182254}
+@media(max-width:720px){.inn-video-section{grid-template-columns:1fr}}
+@media(max-width:440px){.inn-hero-photo-address{display:none}}
 .inn-dialog{width:min(58rem,calc(100vw - 1.15rem));max-height:92dvh;background:#171d49;color:white;border:1px solid #9a9dc5;padding:0;margin:auto;overflow:auto}
 .inn-dialog::backdrop{background:#14162cd9}
 .inn-dialog-bar{display:flex;justify-content:space-between;gap:.75rem;align-items:center;padding:.5rem .85rem;font-weight:740}

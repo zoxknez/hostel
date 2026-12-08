@@ -122,6 +122,7 @@
 
 html {
   scroll-behavior: smooth;
+  scrollbar-color: #727887 #e8e5dd;
 }
 
 body {
@@ -497,16 +498,16 @@ body {
 }
 
 ::-webkit-scrollbar-track {
-  background: #0c1428;
+  background: #e8e5dd;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, #39ff14 0%, #ffff00 100%);
+  background: #727887;
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: linear-gradient(180deg, #39ff14 0%, #ffff00 100%);
+  background: #535a69;
 }
 
 /* ============================================
