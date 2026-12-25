@@ -5,7 +5,12 @@ const ADMIN_COOKIE_NAME = 'admin_token';
 const SESSION_TTL_SECONDS = 60 * 60 * 24;
 
 function getSessionSecret() {
-    return process.env.ADMIN_SESSION_SECRET || process.env.ADMIN_PASSWORD || 'hostel2025';
+    const secret = process.env.ADMIN_SESSION_SECRET;
+    return process.env.ADMIN_PASSWORD?.trim() && secret?.trim() ? secret : null;
+}
+
+export function isAdminConfigured() {
+    return getSessionSecret() !== null;
 }
 
 async function getCryptoKey(secret: string) {
@@ -33,9 +38,9 @@ function timingSafeEqualStr(a: string, b: string) {
     return mismatch === 0;
 }
 
-async function signSessionPayload(payload: string) {
+async function signSessionPayload(payload: string, secret: string) {
     const encoder = new TextEncoder();
-    const key = await getCryptoKey(getSessionSecret());
+    const key = await getCryptoKey(secret);
     const signatureBuffer = await crypto.subtle.sign(
         'HMAC',
         key,
@@ -45,19 +50,24 @@ async function signSessionPayload(payload: string) {
 }
 
 export async function createAdminSessionToken(now = Date.now()) {
+    const secret = getSessionSecret();
+    if (!secret) throw new Error('Admin session is not configured');
     const expiresAt = now + SESSION_TTL_SECONDS * 1000;
     const payload = `v1.${expiresAt}`;
-    const signature = await signSessionPayload(payload);
+    const signature = await signSessionPayload(payload, secret);
 
     return `${payload}.${signature}`;
 }
 
 export async function isValidAdminSessionToken(token?: string | null) {
-    if (!token) {
+    const secret = getSessionSecret();
+    if (!secret || !token) {
         return false;
     }
 
-    const [version, expiresAtRaw, signature] = token.split('.');
+    const parts = token.split('.');
+    if (parts.length !== 3) return false;
+    const [version, expiresAtRaw, signature] = parts;
     if (!version || !expiresAtRaw || !signature || version !== 'v1') {
         return false;
     }
@@ -67,7 +77,7 @@ export async function isValidAdminSessionToken(token?: string | null) {
         return false;
     }
 
-    const expectedSignature = await signSessionPayload(`${version}.${expiresAtRaw}`);
+    const expectedSignature = await signSessionPayload(`${version}.${expiresAtRaw}`, secret);
 
     return timingSafeEqualStr(signature, expectedSignature);
 }

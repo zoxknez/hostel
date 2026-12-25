@@ -34,3 +34,20 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+
+## Admin authentication configuration
+The admin endpoints are disabled unless both `ADMIN_PASSWORD` and
+`ADMIN_SESSION_SECRET` are set as server-side environment variables. Configure
+a strong unique password and an independent, cryptographically random signing
+secret; never commit either to the repository. The signing secret protects all
+admin sessions; replacing it invalidates existing sessions. Login has a bounded,
+per-process rate limit (10 attempts within 15 minutes). As serverless instances
+have separate memory, use a shared edge/WAF rate limit on POST /api/admin/login
+for deployment-wide protection; the local limiter is defense in depth and does
+not claim to be a distributed rate limiter.
+
+Dependency maintenance: Blob remains on 2.x to avoid changing the existing upload
+workflow. The narrow @vercel/oidc -> @vercel/cli-config 0.3.6 patch override resolves
+the nested Zod advisory GHSA-mrhx-c7xc-m3w5; remove the override when the upstream
+Blob/OIDC chain ships the patched dependency itself.
